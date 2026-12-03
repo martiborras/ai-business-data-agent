@@ -1,0 +1,22 @@
+{
+  "id": "join",
+  "gold_sql": "SELECT c.segment, count(*)\nFROM orders AS o\nJOIN customers AS c ON c.customer_id = o.customer_id\nWHERE o.status <> 'cancelled'\nGROUP BY c.segment\n",
+  "columns": [
+    "segment",
+    "count"
+  ],
+  "rows": [
+    [
+      "HoReCa",
+      885.0
+    ],
+    [
+      "Retail",
+      704.0
+    ],
+    [
+      "Institutional",
+      306.0
+    ]
+  ]
+}

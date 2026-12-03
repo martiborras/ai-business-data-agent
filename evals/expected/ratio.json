@@ -1,0 +1,12 @@
+{
+  "id": "ratio",
+  "gold_sql": "SELECT round(100.0 * count(*) FILTER (WHERE status = 'cancelled') / count(*), 2)\nFROM orders\n",
+  "columns": [
+    "round"
+  ],
+  "rows": [
+    [
+      5.25
+    ]
+  ]
+}

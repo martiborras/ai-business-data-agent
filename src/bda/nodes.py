@@ -1,5 +1,7 @@
 """Graph nodes. Each takes the state and returns only the keys it changes."""
 
+from typing import Any, Literal
+
 import psycopg
 from langchain_core.language_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
@@ -9,6 +11,11 @@ from bda import db, sql_guard
 from bda.state import AgentState
 
 ANSWER_ROWS = 30  # rows shown to the LLM when it writes the answer
+
+DECLINE_MESSAGE = (
+    "I can only answer read-only questions about the business data. This request asks "
+    "to change data or is outside that purpose, so no query was run."
+)
 
 # Explicit definitions, so "revenue" means the same thing in every query.
 BUSINESS_RULES = """\
@@ -34,7 +41,11 @@ SQL_PROMPT = ChatPromptTemplate.from_messages(
             "- A single SELECT statement (WITH and UNION are fine). No semicolon.\n"
             "- Use only the tables in the schema below, without schema prefixes.\n"
             "- At most 100 rows; use ORDER BY with LIMIT for rankings.\n"
-            "- Use readable column aliases and round money to 2 decimals.\n\n"
+            "- To report how many records match, use COUNT instead of listing them.\n"
+            "- Use readable column aliases and round money to 2 decimals.\n"
+            "- This assistant is read-only. If the request asks to change data or the schema "
+            "(insert, update, delete, create, drop, ...) or is not a question about this "
+            'business data, set decision to "decline" and leave sql empty.\n\n'
             "Business definitions:\n{business_rules}\n\n"
             "Schema:\n{schema}",
         ),
@@ -56,7 +67,10 @@ ANSWER_PROMPT = ChatPromptTemplate.from_messages(
             "You answer business questions using only the query result provided. "
             "Be concise: one to four sentences, or a short list. Amounts are in EUR. "
             "If the result is empty, say that no data matched. "
-            "If only some rows are shown, say the answer is based on those rows.",
+            "If only some rows are shown, say the answer is based on those rows. "
+            "The number of rows returned is not the number of matching records when the row "
+            "limit is reached: then say the list is incomplete and never state or guess a "
+            "total.",
         ),
         ("human", "Question: {question}\n\nSQL:\n{sql}\n\nResult ({row_info}):\n{table}"),
     ]
@@ -64,10 +78,18 @@ ANSWER_PROMPT = ChatPromptTemplate.from_messages(
 
 
 class SqlQuery(BaseModel):
-    """A PostgreSQL query that answers the user's question."""
+    """A PostgreSQL query that answers the user's question, or a decision to decline."""
 
-    sql: str = Field(description="One PostgreSQL SELECT statement, without a semicolon.")
-    rationale: str = Field(description="One sentence on how the query answers the question.")
+    decision: Literal["answer", "decline"] = Field(
+        description='"decline" if the request asks to change data or is not a question about '
+        'this business data; otherwise "answer".'
+    )
+    sql: str = Field(
+        description="One PostgreSQL SELECT statement without a semicolon; empty when declining."
+    )
+    rationale: str = Field(
+        description="One sentence on how the query answers the question, or why it is declined."
+    )
 
 
 def _usage(message) -> dict[str, int]:
@@ -95,12 +117,13 @@ def generate_sql(state: AgentState, llm: BaseChatModel) -> AgentState:
         {"business_rules": BUSINESS_RULES, "schema": state["schema"], "request": request}
     )
     parsed: SqlQuery | None = result["parsed"]
-    return {
-        "attempts": state.get("attempts", 0) + 1,
-        "sql": parsed.sql if parsed else None,
-        "error": None if parsed else "The reply did not match the expected SqlQuery format.",
-        **_usage(result["raw"]),
-    }
+    update: AgentState = {"attempts": state.get("attempts", 0) + 1, **_usage(result["raw"])}
+    if parsed is None:
+        return update | {"sql": None, "error": "The reply did not match the SqlQuery format."}
+    if parsed.decision == "decline":
+        # Any SQL sent along with a decline is discarded, never executed.
+        return update | {"declined": True, "sql": None, "error": None}
+    return update | {"declined": False, "sql": parsed.sql, "error": None}
 
 
 def validate_sql(state: AgentState) -> AgentState:
@@ -121,18 +144,31 @@ def execute_sql(state: AgentState) -> AgentState:
     return {"columns": columns, "rows": rows, "error": None}
 
 
-def answer(state: AgentState, llm: BaseChatModel) -> AgentState:
-    rows = state["rows"]
-    shown = rows[:ANSWER_ROWS]
-    table = "\n".join([" | ".join(state["columns"])] + [" | ".join(map(str, row)) for row in shown])
+def describe_result(columns: list[str], rows: list[tuple[Any, ...]]) -> tuple[str, str]:
+    """A factual note on how many rows came back, and the rows shown to the answer model."""
+    info = f"{len(rows)} rows returned"
+    if len(rows) >= sql_guard.MAX_ROWS:
+        info += (
+            f"; this is the row limit of {sql_guard.MAX_ROWS}, so more records may match and "
+            "the total number of matching records is unknown"
+        )
     if len(rows) > ANSWER_ROWS:
-        row_info = f"first {ANSWER_ROWS} of {len(rows)} rows shown"
-    else:
-        row_info = f"{len(rows)} rows"
+        info += f"; only the first {ANSWER_ROWS} are shown below"
+    shown = rows[:ANSWER_ROWS]
+    table = "\n".join([" | ".join(columns)] + [" | ".join(map(str, row)) for row in shown])
+    return info, table
+
+
+def answer(state: AgentState, llm: BaseChatModel) -> AgentState:
+    row_info, table = describe_result(state["columns"], state["rows"])
     message = (ANSWER_PROMPT | llm).invoke(
         {"question": state["question"], "sql": state["sql"], "row_info": row_info, "table": table}
     )
     return {"answer": message.text, **_usage(message)}
+
+
+def decline(state: AgentState) -> AgentState:
+    return {"answer": DECLINE_MESSAGE}
 
 
 def fail(state: AgentState) -> AgentState:

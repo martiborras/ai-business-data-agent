@@ -1,0 +1,8 @@
+{
+  "id": "empty_result",
+  "gold_sql": "SELECT DISTINCT c.name\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.customer_id\nWHERE o.order_date >= DATE '2023-01-01'\n  AND o.order_date < DATE '2024-01-01'\n",
+  "columns": [
+    "name"
+  ],
+  "rows": []
+}

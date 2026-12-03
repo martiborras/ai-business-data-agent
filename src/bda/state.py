@@ -10,6 +10,7 @@ class AgentState(TypedDict, total=False):
     sql: str | None  # last generated (or guard-rewritten) query
     error: str | None  # last validation or database error; None means the step succeeded
     attempts: int  # SQL generations so far
+    declined: bool  # the model judged the request out of scope (e.g. a write); not a security check
     rows: list[tuple[Any, ...]]
     columns: list[str]
     answer: str

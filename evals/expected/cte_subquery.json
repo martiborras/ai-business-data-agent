@@ -1,0 +1,12 @@
+{
+  "id": "cte_subquery",
+  "gold_sql": "WITH revenue_2025 AS (\n    SELECT o.customer_id, sum(oi.quantity * oi.unit_price) AS revenue\n    FROM orders AS o\n    JOIN order_items AS oi ON oi.order_id = o.order_id\n    WHERE o.status <> 'cancelled'\n      AND o.order_date >= DATE '2025-01-01'\n      AND o.order_date < DATE '2026-01-01'\n    GROUP BY o.customer_id\n)\nSELECT count(*)\nFROM revenue_2025\nWHERE revenue > (SELECT avg(revenue) FROM revenue_2025)\n",
+  "columns": [
+    "count"
+  ],
+  "rows": [
+    [
+      94.0
+    ]
+  ]
+}

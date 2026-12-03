@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # Database tests must fail, not skip, if PostgreSQL is unavailable.
+      BDA_REQUIRE_DB: "1"
+      # No API key exists in CI. Any accidental LLM call goes to a closed local port and fails.
+      OPENAI_API_KEY: ""
+      OPENAI_BASE_URL: http://127.0.0.1:9
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Create throwaway CI-only env files (dummy passwords)
+        run: |
+          sed -e 's|^POSTGRES_PASSWORD=$|POSTGRES_PASSWORD=ci-dummy-admin-password|' \
+              -e 's|^BDA_READER_PASSWORD=$|BDA_READER_PASSWORD=ci-dummy-reader-password|' \
+              -e 's|^ADMIN_DATABASE_URL=$|ADMIN_DATABASE_URL=postgresql://bda_admin:ci-dummy-admin-password@127.0.0.1:5433/bda|' \
+              .env.admin.example > .env.admin
+          sed -e 's|^DATABASE_URL=$|DATABASE_URL=postgresql://bda_reader:ci-dummy-reader-password@127.0.0.1:5433/bda|' \
+              .env.example > .env
+
+      - name: Start PostgreSQL and wait until healthy
+        run: docker compose up -d --wait
+
+      - name: Test (unit + integration)
+        run: pytest -v -ra

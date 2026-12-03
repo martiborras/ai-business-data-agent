@@ -1,0 +1,12 @@
+{
+  "id": "multi_join",
+  "gold_sql": "SELECT round(sum(oi.quantity * oi.unit_price), 2)\nFROM order_items AS oi\nJOIN orders AS o ON o.order_id = oi.order_id\nJOIN customers AS c ON c.customer_id = o.customer_id\nJOIN products AS p ON p.product_id = oi.product_id\nWHERE p.category = 'Beverages'\n  AND c.region = 'Madrid'\n  AND o.status <> 'cancelled'\n  AND o.order_date >= DATE '2025-01-01'\n  AND o.order_date < DATE '2026-01-01'\n",
+  "columns": [
+    "round"
+  ],
+  "rows": [
+    [
+      59510.58
+    ]
+  ]
+}

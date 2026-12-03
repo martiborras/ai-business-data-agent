@@ -20,6 +20,7 @@ bda = "bda.cli:app"
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "pyyaml>=6.0",
     "ruff>=0.8",
 ]
 
@@ -32,6 +33,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["evals"]  # lets tests import evals/compare.py
 markers = [
     "integration: needs a running PostgreSQL database (docker compose up -d)",
 ]

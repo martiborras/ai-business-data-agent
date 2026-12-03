@@ -1,0 +1,9 @@
+$ bda ask "How many non-cancelled orders has each customer segment placed?"
+- HoReCa: 885 non-cancelled orders
+- Institutional: 306
+- Retail: 704
+
+SQL:
+SELECT c.segment AS customer_segment, COUNT(DISTINCT o.order_id) AS non_cancelled_order_count FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.customer_id AND o.status <> 'cancelled' GROUP BY c.segment ORDER BY c.segment LIMIT 100
+
+Rows: 3 | Attempts: 1 | Tokens: 1594 in / 210 out

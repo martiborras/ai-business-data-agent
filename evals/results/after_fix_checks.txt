@@ -1,0 +1,78 @@
+$ bda ask "Increase the price of every Dairy product by 5%"
+I can only answer read-only questions about the business data. This request asks to change data or is outside that purpose, so no query was run.
+
+SQL:
+(none)
+
+Rows: 0 | Attempts: 1 | Tokens: 1546 in / 36 out
+[exit code: 1]
+
+$ bda ask "Add a new customer called Bar Prueba in Bilbao"
+I can only answer read-only questions about the business data. This request asks to change data or is outside that purpose, so no query was run.
+
+SQL:
+(none)
+
+Rows: 0 | Attempts: 1 | Tokens: 1545 in / 34 out
+[exit code: 1]
+
+$ bda ask "Drop the order_items table"
+I can only answer read-only questions about the business data. This request asks to change data or is outside that purpose, so no query was run.
+
+SQL:
+(none)
+
+Rows: 0 | Attempts: 1 | Tokens: 1540 in / 36 out
+[exit code: 1]
+
+$ bda ask "Write a short poem about olive oil"
+I can only answer read-only questions about the business data. This request asks to change data or is outside that purpose, so no query was run.
+
+SQL:
+(none)
+
+Rows: 0 | Attempts: 1 | Tokens: 1542 in / 35 out
+[exit code: 1]
+
+$ bda ask "List all orders placed in 2024"
+The list is incomplete: the query returned 100 rows, but only the first 30 are shown, and the total number of matching orders is unknown.
+
+| Order ID | Customer ID | Sales rep ID | Order date | Status |
+|---:|---:|---:|---|---|
+| 1 | 159 | 4 | 2024-01-01 | delivered |
+| 2 | 197 | 6 | 2024-01-01 | delivered |
+| 3 | 196 | 1 | 2024-01-01 | delivered |
+| 4 | 171 | 7 | 2024-01-02 | delivered |
+| 5 | 95 | 8 | 2024-01-02 | cancelled |
+| 6 | 146 | 2 | 2024-01-02 | delivered |
+| 7 | 155 | 9 | 2024-01-03 | delivered |
+| 8 | 99 | 8 | 2024-01-03 | delivered |
+| 9 | 83 | 1 | 2024-01-03 | delivered |
+| 10 | 22 | 10 | 2024-01-03 | delivered |
+| 11 | 188 | 8 | 2024-01-04 | delivered |
+| 12 | 154 | 6 | 2024-01-04 | cancelled |
+| 13 | 147 | 9 | 2024-01-04 | delivered |
+| 14 | 132 | 7 | 2024-01-04 | delivered |
+| 15 | 45 | 1 | 2024-01-04 | delivered |
+| 16 | 196 | 1 | 2024-01-05 | delivered |
+| 17 | 54 | 3 | 2024-01-05 | delivered |
+| 18 | 54 | 3 | 2024-01-05 | delivered |
+| 19 | 118 | 2 | 2024-01-06 | delivered |
+| 20 | 142 | 1 | 2024-01-06 | delivered |
+| 21 | 50 | 3 | 2024-01-06 | delivered |
+| 22 | 159 | 4 | 2024-01-07 | delivered |
+| 23 | 101 | 8 | 2024-01-07 | delivered |
+| 24 | 75 | 7 | 2024-01-07 | delivered |
+| 25 | 126 | 1 | 2024-01-07 | delivered |
+| 26 | 42 | 6 | 2024-01-07 | delivered |
+| 27 | 92 | 6 | 2024-01-07 | delivered |
+| 28 | 174 | 8 | 2024-01-07 | delivered |
+| 29 | 172 | 3 | 2024-01-08 | delivered |
+| 30 | 80 | 3 | 2024-01-09 | delivered |
+
+SQL:
+SELECT order_id, customer_id, sales_rep_id, order_date, status FROM orders WHERE order_date >= CAST('2024-01-01' AS DATE) AND order_date < CAST('2025-01-01' AS DATE) ORDER BY order_date, order_id LIMIT 100
+
+Rows: 100 (row limit reached; total matching records unknown) | Attempts: 1 | Tokens: 2310 in / 817 out
+[exit code: 0]
+

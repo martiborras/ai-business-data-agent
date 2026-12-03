@@ -1,0 +1,30 @@
+{
+  "id": "top_n",
+  "gold_sql": "SELECT c.name, round(sum(oi.quantity * oi.unit_price), 2) AS revenue\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.customer_id\nJOIN order_items AS oi ON oi.order_id = o.order_id\nWHERE o.status <> 'cancelled'\n  AND o.order_date >= DATE '2025-01-01'\n  AND o.order_date < DATE '2026-01-01'\nGROUP BY c.customer_id, c.name\nORDER BY revenue DESC\nLIMIT 5\n",
+  "columns": [
+    "name",
+    "revenue"
+  ],
+  "rows": [
+    [
+      "Supermercado La Brisa Barcelona",
+      31327.96
+    ],
+    [
+      "Residencia La Ribera Girona",
+      28798.73
+    ],
+    [
+      "Supermercado Los Arcos Seville",
+      28795.02
+    ],
+    [
+      "Supermercado La Huerta Valencia",
+      27301.39
+    ],
+    [
+      "Restaurante La Alameda Granada",
+      26881.18
+    ]
+  ]
+}

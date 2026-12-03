@@ -1,0 +1,12 @@
+{
+  "id": "date_range",
+  "gold_sql": "SELECT count(*)\nFROM orders\nWHERE order_date >= DATE '2024-01-01'\n  AND order_date < DATE '2024-04-01'\n  AND status <> 'cancelled'\n",
+  "columns": [
+    "count"
+  ],
+  "rows": [
+    [
+      230.0
+    ]
+  ]
+}

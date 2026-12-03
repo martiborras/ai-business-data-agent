@@ -1,0 +1,12 @@
+{
+  "id": "simple_aggregate",
+  "gold_sql": "SELECT count(*) FROM customers\n",
+  "columns": [
+    "count"
+  ],
+  "rows": [
+    [
+      200.0
+    ]
+  ]
+}

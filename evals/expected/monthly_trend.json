@@ -1,0 +1,58 @@
+{
+  "id": "monthly_trend",
+  "gold_sql": "SELECT date_trunc('month', o.order_date)::date AS month,\n       round(sum(oi.quantity * oi.unit_price), 2) AS revenue\nFROM orders AS o\nJOIN order_items AS oi ON oi.order_id = o.order_id\nWHERE o.status <> 'cancelled'\n  AND o.order_date >= DATE '2025-01-01'\n  AND o.order_date < DATE '2026-01-01'\nGROUP BY 1\nORDER BY 1\n",
+  "columns": [
+    "month",
+    "revenue"
+  ],
+  "rows": [
+    [
+      "2025-01-01",
+      189059.94
+    ],
+    [
+      "2025-02-01",
+      218553.93
+    ],
+    [
+      "2025-03-01",
+      194515.42
+    ],
+    [
+      "2025-04-01",
+      161132.23
+    ],
+    [
+      "2025-05-01",
+      252451.67
+    ],
+    [
+      "2025-06-01",
+      139529.37
+    ],
+    [
+      "2025-07-01",
+      168848.76
+    ],
+    [
+      "2025-08-01",
+      163228.46
+    ],
+    [
+      "2025-09-01",
+      207658.34
+    ],
+    [
+      "2025-10-01",
+      219293.06
+    ],
+    [
+      "2025-11-01",
+      176494.41
+    ],
+    [
+      "2025-12-01",
+      193369.03
+    ]
+  ]
+}
