@@ -1,0 +1,19 @@
+# Environment and secrets
+.env
+.env.admin
+
+# Virtual environments
+.venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+
+# Packaging
+*.egg-info/
+build/
+dist/
