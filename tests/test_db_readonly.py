@@ -4,12 +4,8 @@ Uses only DATABASE_URL, the same connection the agent will use.
 Run with: pytest -m integration
 """
 
-import os
-from pathlib import Path
-
 import psycopg
 import pytest
-from dotenv import dotenv_values
 from psycopg import errors, sql
 
 pytestmark = pytest.mark.integration
@@ -32,26 +28,11 @@ WRITE_STATEMENTS = [
 ]
 
 
-def _database_url() -> str | None:
-    """DATABASE_URL from the environment, or else from .env. Never the admin URL."""
-    env_file = Path(__file__).resolve().parent.parent / ".env"
-    return os.environ.get("DATABASE_URL") or dotenv_values(env_file).get("DATABASE_URL")
-
-
 @pytest.fixture
-def conn():
-    url = _database_url()
-    if not url:
-        pytest.skip("DATABASE_URL is not set; add it to .env")
-    try:
-        # Autocommit: each statement runs in its own transaction, as the agent's will.
-        connection = psycopg.connect(url, autocommit=True, connect_timeout=3)
-    except psycopg.OperationalError as exc:
-        pytest.skip(
-            "Database not reachable via DATABASE_URL "
-            f"(is `docker compose up -d` running?): {exc}"
-        )
-    with connection:
+def conn(database_url):
+    # Autocommit: each statement runs in its own transaction, so one failure
+    # does not abort the next statement.
+    with psycopg.connect(database_url, autocommit=True, connect_timeout=3) as connection:
         yield connection
 
 
